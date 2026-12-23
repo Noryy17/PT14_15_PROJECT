@@ -1,13 +1,11 @@
-require("dotenv").config();
+require('dotenv').config({ quiet: true });
+const { Pool } = require('pg');
 
-const { Pool } = require("pg");
-
-const pool = new Pool({
-    host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT),
-    user: process.env.DB_USER,
+module.exports = new Pool({
+    host: process.env.DB_HOST || 'localhost',
+    port: Number(process.env.DB_PORT || 5432),
+    user: process.env.DB_USER || 'postgres',
     password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME
+    database: process.env.DB_NAME || 'mahasiswa',
+    connectionTimeoutMillis: 5000
 });
-
-module.exports = pool;
