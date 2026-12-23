@@ -15,6 +15,7 @@ app.get('/', (req, res) => res.json({ message: 'REST API Mahasiswa aktif', ui: '
 app.use('/auth', require('./routes/auth'));
 app.use('/api-key', requireLogin, require('./routes/apiKey'));
 app.use('/mahasiswa', requireKey, require('./routes/mahasiswa'));
+app.use('/chat', requireLogin, requireKey, require('./routes/chat'));
 
 app.use((req, res) => res.status(404).json({ message: 'Endpoint tidak ditemukan.' }));
 app.use((err, req, res, next) => {
