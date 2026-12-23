@@ -1,476 +1,113 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mahasiswa Database System</title>
-
-   <style>
-    * {
-        box-sizing: border-box;
-    }
-
-    body {
-        background: #c0c0c0;
-        font-family: Tahoma, Verdana, Arial, sans-serif;
-        font-size: 12px;
-        color: #000;
-        margin: 0;
-        padding: 24px 12px;
-    }
-
-    .window {
-        max-width: 850px;
-        margin: auto;
-        background: #d4d4d4;
-        border: 3px outset #e8e8e8;
-        padding: 3px;
-    }
-
-    header {
-        background: #333333;
-        color: #fff;
-        padding: 10px 12px;
-    }
-
-    header h1 {
-        font-size: 17px;
-        margin: 0 0 5px;
-    }
-
-    header p {
-        font-size: 11px;
-        margin: 0;
-    }
-
-    main {
-        padding: 14px;
-        background: #eeeeee;
-        border: 2px inset #fff;
-    }
-
-    fieldset {
-        border: 2px groove #c0c0c0;
-        padding: 12px;
-        margin-bottom: 15px;
-    }
-
-    legend {
-        font-size: 12px;
-        font-weight: bold;
-        padding: 0 5px;
-    }
-
-    label {
-        display: block;
-        margin-bottom: 5px;
-    }
-
-    input {
-        font: inherit;
-        width: 100%;
-        padding: 7px;
-        background: #fff;
-        border: 2px inset #c0c0c0;
-        border-radius: 0;
-    }
-
-    input:focus {
-        outline: 1px dotted #333;
-    }
-
-    .form-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-    }
-
-    .full {
-        grid-column: 1 / -1;
-    }
-
-    .buttons {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-top: 12px;
-    }
-
-    button {
-        background: #d4d4d4;
-        border: 2px outset #eeeeee;
-        color: #000;
-        font-family: Tahoma, Arial, sans-serif;
-        font-size: 11px;
-        padding: 7px 15px;
-        cursor: pointer;
-        border-radius: 0;
-    }
-
-    button:hover {
-        background: #e5e5e5;
-    }
-
-    button:active {
-        border-style: inset;
-    }
-
-    .table-wrapper {
-        overflow-x: auto;
-        border: 2px inset #ddd;
-    }
-
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        background: #fff;
-        font-size: 12px;
-    }
-
-    th {
-        background: #c0c0c0;
-        border: 2px outset #ddd;
-        padding: 7px;
-        text-align: left;
-    }
-
-    td {
-        padding: 7px;
-        border: 1px solid #aaa;
-    }
-
-    tbody tr:nth-child(even) {
-        background: #f0f0f0;
-    }
-
-    tbody tr:hover {
-        background: #c8c8c8;
-        cursor: pointer;
-    }
-
-    pre {
-        background: #fff;
-        color: #000;
-        font-family: "Courier New", monospace;
-        font-size: 12px;
-        border: 2px inset #ccc;
-        padding: 12px;
-        min-height: 100px;
-        max-height: 300px;
-        overflow: auto;
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-    }
-
-    footer {
-        background: #d4d4d4;
-        border: 2px inset #ddd;
-        padding: 7px;
-        font-size: 11px;
-        margin-top: 3px;
-    }
-
-    @media (max-width: 600px) {
-        .form-grid {
-            grid-template-columns: 1fr;
-        }
-
-        main {
-            padding: 8px;
-        }
-    }
-</style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Data Mahasiswa · PT14–15</title>
+    <link rel="stylesheet" href="style.css">
+    <script defer src="ui.js"></script>
 </head>
-
 <body>
-
-<div class="window">
-
+<main class="window">
     <header>
-        <h1>MAHASISWA DATABASE SYSTEM</h1>
-        <p>REST API TESTING TERMINAL / PT14</p>
+        <span class="disk" aria-hidden="true"></span>
+        <h1>Sistem Informasi Mahasiswa</h1>
+        <span class="course">PENGEMBANGAN WEB SERVICE &nbsp; / &nbsp; PT14–15</span>
     </header>
-
-    <main>
-
-        <fieldset>
-            <legend>01. AUTHENTICATION</legend>
-
-            <label for="apiKey">API Key</label>
-
-         <div style="display: flex; gap: 6px;">
-    <input
-        id="apiKey"
-        type="password"
-        placeholder="Masukkan API Key"
-    >
-
-    <button type="button" onclick="toggleKey(this)">
-        SHOW
-    </button>
-</div>
-        </fieldset>
-
-        <fieldset>
-            <legend>02. DATA MAHASISWA</legend>
-
-            <div class="form-grid">
-
-                <div>
-                    <label for="nim">NIM</label>
-                    <input id="nim" placeholder="2024010108">
+    <div class="workspace">
+        <aside>
+            <fieldset>
+                <legend>Akun</legend>
+                <form id="authForm">
+                    <label>Username<input id="username" autocomplete="username" required minlength="3" maxlength="32"></label>
+                    <label>Password<input id="password" type="password" autocomplete="current-password" required minlength="8"></label>
+                    <label id="codeWrap" hidden>Kode registrasi<input id="code" type="password" autocomplete="off">
+                        <small>Lihat kode di terminal saat setup.</small>
+                    </label>
+                    <div class="buttons">
+                        <button class="primary" id="signIn">Login</button>
+                        <button id="switchAuth" type="button">Daftar akun</button>
+                    </div>
+                </form>
+                <div id="session" hidden>
+                    <p>Masuk sebagai <b id="account"></b></p>
+                    <button id="logout">Keluar</button>
                 </div>
-
-                <div>
-                    <label for="nama">Nama</label>
-                    <input id="nama" placeholder="Nama mahasiswa">
+                <p id="authNote" class="note" role="status">Daftar jika kamu belum punya akun.</p>
+            </fieldset>
+            <fieldset>
+                <legend>API Key</legend>
+                <div class="keyRow">
+                    <input id="apiKey" aria-label="API Key" type="password" autocomplete="off" placeholder="Masukkan key">
+                    <button id="reveal" aria-pressed="false">Lihat</button>
                 </div>
-
-                <div class="full">
-                    <label for="no_hp">No. HP</label>
-                    <input id="no_hp" type="tel" placeholder="08xxxxxxxxxx">
+                <div class="buttons">
+                    <button id="generate" disabled>Generate</button>
+                    <button id="copy">Salin</button>
+                    <button id="revoke" disabled>Cabut</button>
                 </div>
-
-            </div>
-
-            <div class="buttons">
-                <button onclick="execute('create')">CREATE</button>
-                <button onclick="execute('read')">READ ALL</button>
-                <button onclick="execute('record')">RECORD</button>
-                <button onclick="execute('edit')">EDIT</button>
-                <button onclick="execute('delete')">DELETE</button>
-                <button onclick="clearForm()">CLEAR</button>
-            </div>
-
-        </fieldset>
-
-        <fieldset>
-            <legend>03. RANGE RECORD</legend>
-
-            <div class="form-grid">
-
-                <div>
-                    <label for="start">Start</label>
+                <p class="note" id="keyNote" role="status">Masukkan key lama atau login untuk membuat key baru.</p>
+            </fieldset>
+        </aside>
+        <div class="content">
+            <nav aria-label="Fitur">
+                <button id="studentsTab" aria-pressed="true" aria-controls="students">Mahasiswa</button>
+                <button id="chatTab" aria-pressed="false" aria-controls="chat">Chatbot</button>
+            </nav>
+            <section id="students">
+                <div class="fields">
+                    <label>NIM<input id="nim" maxlength="20" inputmode="numeric" placeholder="Nomor induk"></label>
+                    <label>Nama mahasiswa<input id="nama" maxlength="100" placeholder="Nama lengkap"></label>
+                    <label>No. HP<input id="no_hp" type="tel" maxlength="16" placeholder="08…"></label>
+                </div>
+                <div class="buttons" id="operations">
+                    <button data-action="read" class="primary">Read All</button>
+                    <button data-action="record">Record</button>
+                    <button data-action="create">Create</button>
+                    <button data-action="edit">Edit</button>
+                    <button data-action="delete">Delete</button>
+                    <button id="clear">Clear</button>
+                </div>
+                <div class="range">
+                    <label for="start">Urutan</label>
                     <input id="start" type="number" min="1" value="1">
-                </div>
-
-                <div>
-                    <label for="end">End</label>
+                    <label for="end">sampai</label>
                     <input id="end" type="number" min="1" value="3">
+                    <button data-action="range">Range</button>
                 </div>
-
-            </div>
-
-            <div class="buttons">
-                <button onclick="execute('range')">EXECUTE RANGE</button>
-            </div>
-
-        </fieldset>
-
-        <fieldset>
-            <legend>04. DATABASE RESULT</legend>
-
-            <p id="count">Total: 0 record</p>
-
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>NIM</th>
-                            <th>NAMA</th>
-                            <th>NO. HP</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="tableBody"></tbody>
-                </table>
-            </div>
-
-            <p>Klik baris tabel untuk memilih mahasiswa.</p>
-        </fieldset>
-
-        <fieldset>
-            <legend>05. SERVER RESPONSE</legend>
-
-            <pre id="response">Waiting for request...</pre>
-        </fieldset>
-
-    </main>
-
-    <footer>
-        PT14 | Pengembangan Web Service | Node.js + PostgreSQL
-    </footer>
-
-</div>
-
-<script>
-
-    function toggleKey(button) {
-    const input = document.getElementById("apiKey");
-
-    if (input.type === "password") {
-        input.type = "text";
-        button.textContent = "HIDE";
-    } else {
-        input.type = "password";
-        button.textContent = "SHOW";
-    }
-}
-
-    const get = (id) => document.getElementById(id);
-
-    function clearForm() {
-        get("nim").value = "";
-        get("nama").value = "";
-        get("no_hp").value = "";
-    }
-
-    function renderTable(data) {
-        const tbody = get("tableBody");
-
-        tbody.replaceChildren();
-
-        get("count").textContent =
-            "Total: " + data.length + " record";
-
-        data.forEach(item => {
-            const row = document.createElement("tr");
-
-            ["nim", "nama", "no_hp"].forEach(key => {
-                const cell = document.createElement("td");
-                cell.textContent = item[key] ?? "";
-                row.appendChild(cell);
-            });
-
-            row.onclick = () => {
-                get("nim").value = item.nim;
-                get("nama").value = item.nama;
-                get("no_hp").value = item.no_hp;
-            };
-
-            tbody.appendChild(row);
-        });
-    }
-
-    async function execute(action) {
-
-        const apiKey = get("apiKey").value;
-        const nim = get("nim").value.trim();
-        const nama = get("nama").value.trim();
-        const no_hp = get("no_hp").value.trim();
-
-        let url = "/mahasiswa";
-        let method = "GET";
-        let body;
-
-        if (
-            ["record", "edit", "delete"].includes(action)
-            && !nim
-        ) {
-            get("response").textContent = "NIM wajib diisi.";
-            return;
-        }
-
-        switch (action) {
-
-            case "create":
-                method = "POST";
-                body = { nim, nama, no_hp };
-                break;
-
-            case "read":
-                method = "GET";
-                break;
-
-            case "record":
-                url += "/" + encodeURIComponent(nim);
-                break;
-
-            case "edit":
-                method = "PUT";
-                url += "/" + encodeURIComponent(nim);
-                body = { nama, no_hp };
-                break;
-
-            case "delete":
-                if (!confirm("Hapus mahasiswa " + nim + "?")) {
-                    return;
-                }
-
-                method = "DELETE";
-                url += "/" + encodeURIComponent(nim);
-                break;
-
-            case "range":
-                const start = get("start").value;
-                const end = get("end").value;
-
-                url += "/range?" + new URLSearchParams({
-                    start,
-                    end
-                });
-                break;
-        }
-
-        try {
-            get("response").textContent = "Processing...";
-
-            const headers = {
-                "Content-Type": "application/json"
-            };
-
-            if (apiKey) {
-                headers["x-api-key"] = apiKey;
-            }
-
-            const options = {
-                method,
-                headers
-            };
-
-            if (body) {
-                options.body = JSON.stringify(body);
-            }
-
-            const response = await fetch(url, options);
-            const data = await response.json();
-
-            get("response").textContent =
-                method + " " + url + "\n" +
-                "HTTP " + response.status + " " +
-                response.statusText + "\n\n" +
-                JSON.stringify(data, null, 4);
-
-            if (!response.ok) {
-                renderTable([]);
-                return;
-            }
-
-            if (Array.isArray(data)) {
-                renderTable(data);
-            } else if (action === "record") {
-                renderTable([data]);
-            } else {
-                const result = await fetch("/mahasiswa", {
-                    headers
-                });
-
-                if (result.ok) {
-                    renderTable(await result.json());
-                }
-
-                if (action === "delete") {
-                    clearForm();
-                }
-            }
-
-        } catch (error) {
-            get("response").textContent =
-                "ERROR: " + error.message;
-        }
-    }
-
-</script>
-
+                <div class="tablePane">
+                    <table>
+                        <thead><tr><th>NIM</th><th>Nama mahasiswa</th><th>No. HP</th></tr></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                    <p id="empty">Isi API Key lalu klik Read All untuk melihat data.</p>
+                </div>
+                <div class="summary">
+                    <span id="count">0 baris</span><span>Pilih NIM untuk mengisi formulir.</span>
+                </div>
+                <details id="details">
+                    <summary>Respons server</summary>
+                    <pre id="response">Belum ada permintaan.</pre>
+                </details>
+            </section>
+            <section id="chat" hidden>
+                <h2>Tanya data mahasiswa</h2>
+                <p class="note">Cari nama, NIM, jumlah atau urutan mahasiswa. Chatbot hanya membaca data.</p>
+                <div id="messages" role="log" aria-label="Riwayat percakapan"></div>
+                <div class="buttons" id="examples">
+                    <button>Berapa jumlah mahasiswa?</button>
+                    <button>Siapa saja yang terdaftar?</button>
+                    <button>Urutan 1 sampai 3</button>
+                </div>
+                <form id="ask">
+                    <input id="message" aria-label="Pertanyaan" placeholder="Contoh: Cari nama Sinta" required maxlength="500" autocomplete="off">
+                    <button class="primary" id="send">Kirim</button>
+                </form>
+                <p class="note">Jika OpenRouter aktif, pertanyaan dikirim ke layanan tersebut. Jangan ketik kunci atau nomor HP.</p>
+            </section>
+        </div>
+    </div>
+    <footer><span id="status" role="status">Siap</span><span id="mode">Belum login</span></footer>
+</main>
 </body>
 </html>

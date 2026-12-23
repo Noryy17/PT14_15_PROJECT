@@ -1,55 +1,20 @@
-require("dotenv").config();
+const pool = require('./config/db');
+const app = require('./app');
 
-const express = require("express");
-const pool = require("./config/db");
-const apiKeyMiddleware = require("./middleware/apiKey");
-const mahasiswaRoutes = require("./routes/mahasiswa");
-
-const app = express();
-
-app.use(express.json());
-
-app.use(
-    "/ui",
-    express.static(require("path").join(__dirname, "public"))
-);
-
-app.get("/", (req, res) => {
-    res.json({
-        message: "REST API Mahasiswa aktif"
-    });
-});
-
-app.use(
-    "/mahasiswa",
-    apiKeyMiddleware,
-    mahasiswaRoutes
-);
-
-app.use((err, req, res, next) => {
-    console.error(err.message);
-
-    if (err.code === "23505") {
-        return res.status(409).json({
-            message: "NIM sudah terdaftar"
-        });
+async function start() {
+    if (process.env.JWT_SECRET?.length < 32 || !process.env.JWT_SECRET || !process.env.REGISTRATION_CODE) {
+        throw new Error('Cek JWT_SECRET (minimal 32 karakter) dan REGISTRATION_CODE di .env.');
     }
-
-    res.status(500).json({
-        message: "Terjadi kesalahan server"
+    await pool.query('SELECT a.id, k.akun_id, m.nim FROM akun a, api_key k, mahasiswa m LIMIT 0');
+    const port = Number(process.env.PORT || 3000);
+    app.listen(port, '127.0.0.1', () => {
+        console.log('Database terhubung. Buka http://localhost:' + port + '/ui/');
+        console.log('Chatbot:', process.env.OPENROUTER_API_KEY ? 'OpenRouter dengan cadangan lokal' : 'mode lokal');
     });
+}
+
+start().catch(async error => {
+    console.error('Server gagal dimulai:', error.message, 'Jalankan npm run setup.');
+    await pool.end();
+    process.exitCode = 1;
 });
-
-const PORT = process.env.PORT || 3000;
-
-pool.query("SELECT 1")
-    .then(() => {
-        console.log("Database berhasil terhubung");
-
-        app.listen(PORT, () => {
-            console.log(`Server berjalan di port ${PORT}`);
-        });
-    })
-    .catch((error) => {
-        console.error("Koneksi gagal:", error.message);
-    });

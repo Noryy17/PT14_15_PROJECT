@@ -1,35 +1,24 @@
-const pool = require("../config/db");
+const { createHash } = require('node:crypto');
+const db = require('../config/db');
 
-const apiKeyMiddleware = async (req, res, next) => {
-    try {
-        const apiKey = req.headers["x-api-key"];
+function digest(key) {
+    return 'sha256:' + createHash('sha256').update(key).digest('hex');
+}
 
-        if (!apiKey) {
-            return res.status(401).json({
-                message: "API Key wajib diisi"
-            });
-        }
-
-        const result = await pool.query(
-            "SELECT * FROM api_key WHERE api_key = $1",
-            [apiKey]
-        );
-
-        if (result.rows.length === 0) {
-            return res.status(403).json({
-                message: "API Key tidak valid"
-            });
-        }
-
-        req.apiKey = {
-            no: result.rows[0].no
-        };
-
-        next();
-
-    } catch (error) {
-        next(error);
+async function requireKey(req, res, next) {
+    const key = req.get('x-api-key')?.trim();
+    if (!key) return res.status(401).json({ message: 'API Key wajib diisi' });
+    // Kunci manual PT14 masih bisa dipakai. Kunci baru selalu disimpan sebagai hash.
+    const { rows } = await db.query(
+        `SELECT no, akun_id FROM api_key
+         WHERE api_key = $1 OR (akun_id IS NULL AND api_key = $2 AND api_key NOT LIKE 'sha256:%')`,
+        [digest(key), key]
+    );
+    if (!rows.length || (req.account && rows[0].akun_id != null && rows[0].akun_id !== req.account.id)) {
+        return res.status(403).json({ message: 'API Key tidak valid untuk akses ini' });
     }
-};
+    req.apiKey = rows[0];
+    next();
+}
 
-module.exports = apiKeyMiddleware;
+module.exports = { requireKey, digest };

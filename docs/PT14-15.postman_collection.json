@@ -1,0 +1,544 @@
+{
+  "info": {
+    "name": "PT14–15 · Mahasiswa dan Chatbot",
+    "description": "Isi registrationCode dari terminal setup, lalu jalankan berurutan. Akun demo baru dibuat setiap run. JWT dan API key diambil otomatis. Data mahasiswa uji dihapus di akhir.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "registrationCode",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 · Registrasi akun uji",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{ptUser}}\",\n  \"password\": \"{{ptPassword}}\",\n  \"code\": \"{{registrationCode}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const stamp = Date.now().toString();",
+              "pm.collectionVariables.set('ptUser','demo_' + stamp);",
+              "pm.collectionVariables.set('ptPassword',pm.variables.replaceIn('{{$guid}}'));",
+              "pm.collectionVariables.set('ptNim',stamp);",
+              "for (const k of ['ptJwt','ptKey','ptCreated']) pm.collectionVariables.unset(k);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 · Login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{ptUser}}\",\n  \"password\": \"{{ptPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) pm.collectionVariables.set('ptJwt',pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 · Generate API Key",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api-key/generate",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ptJwt}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('ptKey',pm.response.json().api_key);",
+              "pm.test('Key 8 karakter', () => pm.expect(pm.response.json().api_key).to.have.lengthOf(8));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 · Tanpa key",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/mahasiswa",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 · Key keliru",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/mahasiswa",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "invalid-demo-key"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 · Create",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/mahasiswa",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{ptKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nim\": \"{{ptNim}}\",\n  \"nama\": \"Raka Demo\",\n  \"no_hp\": \"080000000000\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('ptCreated',pm.response.json().data.nim);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 · Read All",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/mahasiswa",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{ptKey}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 · Record",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/mahasiswa/{{ptCreated}}",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{ptKey}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test('NIM sesuai', () => pm.expect(pm.response.json().nim).to.eql(pm.collectionVariables.get('ptCreated')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 · Edit",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/mahasiswa/{{ptCreated}}",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{ptKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nama\": \"Raka Putra\",\n  \"no_hp\": \"080000000001\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 · Range",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/mahasiswa/range?start=1&end=3",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{ptKey}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test('Maksimal 3 baris', () => pm.expect(pm.response.json().length).to.be.at.most(3));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 · Chat tanpa login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/chat",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{ptKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Jumlah mahasiswa?\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 · Chat jumlah",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/chat",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ptJwt}}"
+          },
+          {
+            "key": "x-api-key",
+            "value": "{{ptKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Berapa jumlah mahasiswa?\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test('Ada jawaban', () => pm.expect(pm.response.json().answer).to.match(/\\d+ mahasiswa/));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 · Chat NIM",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/chat",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ptJwt}}"
+          },
+          {
+            "key": "x-api-key",
+            "value": "{{ptKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Cari NIM {{ptCreated}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test('Baca hasil edit', () => pm.expect(pm.response.json().answer).to.include('Raka Putra'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 · Delete data uji",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/mahasiswa/{{ptCreated}}",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{ptKey}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('ptCreated') || pm.collectionVariables.get('ptCreated') !== pm.collectionVariables.get('ptNim')) pm.execution.skipRequest();"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 · Cek sudah terhapus",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/mahasiswa/{{ptCreated}}",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{ptKey}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 · Cabut key akun uji",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api-key/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{ptJwt}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 · Key tidak aktif",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/mahasiswa",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{ptKey}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
+              "for (const k of ['ptJwt','ptKey','ptPassword','ptCreated']) pm.collectionVariables.unset(k);"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
